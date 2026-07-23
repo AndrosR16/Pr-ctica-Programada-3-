@@ -1,10 +1,12 @@
 using ClaseEF.Data;
 using ClaseEF.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaseEF.Controllers;
 
+[Authorize]
 public class PacientesController : Controller
 {
     private readonly ClaseEfContext _context;
@@ -21,7 +23,7 @@ public class PacientesController : Controller
 
     public async Task<IActionResult> Details(int? id)
     {
-        if (id == null)
+        if (id is null)
         {
             return NotFound();
         }
@@ -29,7 +31,7 @@ public class PacientesController : Controller
         var paciente = await _context.Pacientes
             .FirstOrDefaultAsync(m => m.Id == id);
 
-        if (paciente == null)
+        if (paciente is null)
         {
             return NotFound();
         }
@@ -37,6 +39,7 @@ public class PacientesController : Controller
         return View(paciente);
     }
 
+    [Authorize(Roles = "Administrador")]
     public IActionResult Create()
     {
         return View(new Paciente());
@@ -44,6 +47,7 @@ public class PacientesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create(Paciente paciente)
     {
         if (!ModelState.IsValid)
@@ -54,19 +58,22 @@ public class PacientesController : Controller
         _context.Add(paciente);
         await _context.SaveChangesAsync();
 
+        TempData["SuccessMessage"] = "Paciente creado con Entity Framework.";
+
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int? id)
     {
-        if (id == null)
+        if (id is null)
         {
             return NotFound();
         }
 
         var paciente = await _context.Pacientes.FindAsync(id);
 
-        if (paciente == null)
+        if (paciente is null)
         {
             return NotFound();
         }
@@ -76,6 +83,7 @@ public class PacientesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int id, Paciente paciente)
     {
         if (id != paciente.Id)
@@ -92,10 +100,12 @@ public class PacientesController : Controller
         {
             _context.Update(paciente);
             await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Paciente actualizado con Entity Framework.";
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!_context.Pacientes.Any(e => e.Id == paciente.Id))
+            if (!await _context.Pacientes.AnyAsync(e => e.Id == paciente.Id))
             {
                 return NotFound();
             }
@@ -106,9 +116,10 @@ public class PacientesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Delete(int? id)
     {
-        if (id == null)
+        if (id is null)
         {
             return NotFound();
         }
@@ -116,7 +127,7 @@ public class PacientesController : Controller
         var paciente = await _context.Pacientes
             .FirstOrDefaultAsync(m => m.Id == id);
 
-        if (paciente == null)
+        if (paciente is null)
         {
             return NotFound();
         }
@@ -126,14 +137,17 @@ public class PacientesController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var paciente = await _context.Pacientes.FindAsync(id);
 
-        if (paciente != null)
+        if (paciente is not null)
         {
             _context.Pacientes.Remove(paciente);
             await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Paciente eliminado con Entity Framework.";
         }
 
         return RedirectToAction(nameof(Index));

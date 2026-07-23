@@ -1,10 +1,12 @@
 using ClaseEF.Data;
 using ClaseEF.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaseEF.Controllers;
 
+[Authorize]
 public class ClinicasController : Controller
 {
     private readonly ClaseEfContext _context;
@@ -35,6 +37,7 @@ public class ClinicasController : Controller
         return View(clinica);
     }
 
+    [Authorize(Roles = "Administrador")]
     public IActionResult Create()
     {
         return View(new Clinica());
@@ -42,6 +45,7 @@ public class ClinicasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create(Clinica clinica)
     {
         if (!ModelState.IsValid)
@@ -55,6 +59,7 @@ public class ClinicasController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id is null)
@@ -73,6 +78,7 @@ public class ClinicasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int id, Clinica clinica)
     {
         if (id != clinica.Id)
@@ -104,6 +110,7 @@ public class ClinicasController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id is null)
@@ -122,6 +129,7 @@ public class ClinicasController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var clinica = await _context.Clinicas.FindAsync(id);

@@ -1,4 +1,5 @@
 @model IEnumerable<ClaseEF.ViewModels.CitaListItemViewModel>
+
 @{
     ViewData["Title"] = "Citas";
 }
@@ -6,9 +7,13 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h1 class="h3 mb-1">Citas</h1>
-        <p class="text-muted mb-0">CRUD sobre <code>dbo.CITAS</code> usando Entity Framework Core.</p>
+        <p class="text-muted mb-0">Aquí se muestran las citas registradas en el sistema.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Nueva cita</a>
+
+    @if (User.IsInRole("Administrador"))
+    {
+        <a class="btn btn-primary" asp-action="Create">Nueva cita</a>
+    }
 </div>
 
 <div class="table-card p-3">
@@ -24,21 +29,38 @@
             </tr>
         </thead>
         <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.Cita.Id</td>
-                <td>@item.Cita.NombreDeLaPersona</td>
-                <td>@item.NombreServicio</td>
-                <td>@item.Cita.FechaDeLaCita.ToString("g")</td>
-                <td>@item.Cita.MontoTotal.ToString("C")</td>
-                <td class="text-end">
-                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Cita.Id">Ver</a>
-                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Cita.Id">Editar</a>
-                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Cita.Id">Eliminar</a>
-                </td>
-            </tr>
-        }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Cita.Id</td>
+                    <td>@item.Cita.NombreDeLaPersona</td>
+                    <td>@item.NombreServicio</td>
+                    <td>@item.Cita.FechaDeLaCita.ToString("g")</td>
+                    <td>@item.Cita.MontoTotal.ToString("C")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary"
+                           asp-action="Details"
+                           asp-route-id="@item.Cita.Id">
+                            Ver
+                        </a>
+
+                        @if (User.IsInRole("Administrador"))
+                        {
+                            <a class="btn btn-sm btn-outline-secondary"
+                               asp-action="Edit"
+                               asp-route-id="@item.Cita.Id">
+                                Editar
+                            </a>
+
+                            <a class="btn btn-sm btn-outline-danger"
+                               asp-action="Delete"
+                               asp-route-id="@item.Cita.Id">
+                                Eliminar
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
         </tbody>
     </table>
 </div>

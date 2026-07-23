@@ -1,10 +1,12 @@
 using ClaseEF.Data;
 using ClaseEF.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaseEF.Controllers;
 
+[Authorize]
 public class EspecialidadesController : Controller
 {
     private readonly ClaseEfContext _context;
@@ -26,7 +28,9 @@ public class EspecialidadesController : Controller
             return NotFound();
         }
 
-        var especialidad = await _context.Especialidades.FirstOrDefaultAsync(m => m.Id == id);
+        var especialidad = await _context.Especialidades
+            .FirstOrDefaultAsync(m => m.Id == id);
+
         if (especialidad is null)
         {
             return NotFound();
@@ -35,6 +39,7 @@ public class EspecialidadesController : Controller
         return View(especialidad);
     }
 
+    [Authorize(Roles = "Administrador")]
     public IActionResult Create()
     {
         return View(new Especialidade());
@@ -42,6 +47,7 @@ public class EspecialidadesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create(Especialidade especialidad)
     {
         if (!ModelState.IsValid)
@@ -51,10 +57,13 @@ public class EspecialidadesController : Controller
 
         _context.Add(especialidad);
         await _context.SaveChangesAsync();
+
         TempData["SuccessMessage"] = "Especialidad creada con Entity Framework.";
+
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id is null)
@@ -63,6 +72,7 @@ public class EspecialidadesController : Controller
         }
 
         var especialidad = await _context.Especialidades.FindAsync(id);
+
         if (especialidad is null)
         {
             return NotFound();
@@ -73,6 +83,7 @@ public class EspecialidadesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int id, Especialidade especialidad)
     {
         if (id != especialidad.Id)
@@ -89,6 +100,7 @@ public class EspecialidadesController : Controller
         {
             _context.Update(especialidad);
             await _context.SaveChangesAsync();
+
             TempData["SuccessMessage"] = "Especialidad actualizada con Entity Framework.";
         }
         catch (DbUpdateConcurrencyException)
@@ -104,6 +116,7 @@ public class EspecialidadesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id is null)
@@ -111,7 +124,9 @@ public class EspecialidadesController : Controller
             return NotFound();
         }
 
-        var especialidad = await _context.Especialidades.FirstOrDefaultAsync(m => m.Id == id);
+        var especialidad = await _context.Especialidades
+            .FirstOrDefaultAsync(m => m.Id == id);
+
         if (especialidad is null)
         {
             return NotFound();
@@ -122,13 +137,16 @@ public class EspecialidadesController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var especialidad = await _context.Especialidades.FindAsync(id);
+
         if (especialidad is not null)
         {
             _context.Especialidades.Remove(especialidad);
             await _context.SaveChangesAsync();
+
             TempData["SuccessMessage"] = "Especialidad eliminada con Entity Framework.";
         }
 

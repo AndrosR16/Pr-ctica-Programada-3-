@@ -1,12 +1,14 @@
 using ClaseEF.Data;
 using ClaseEF.Models;
 using ClaseEF.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaseEF.Controllers;
 
+[Authorize]
 public class ServiciosController : Controller
 {
     private readonly ClaseEfContext _context;
@@ -42,6 +44,7 @@ public class ServiciosController : Controller
         return View(servicio);
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create()
     {
         return View(await BuildViewModelAsync(new Servicio
@@ -53,6 +56,7 @@ public class ServiciosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create(ServicioFormViewModel viewModel)
     {
         if (!await _context.Especialidades.AnyAsync())
@@ -72,6 +76,7 @@ public class ServiciosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id is null)
@@ -90,6 +95,7 @@ public class ServiciosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int id, ServicioFormViewModel viewModel)
     {
         if (id != viewModel.Servicio.Id)
@@ -123,6 +129,7 @@ public class ServiciosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id is null)
@@ -141,6 +148,7 @@ public class ServiciosController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var servicio = await _context.Servicios.FindAsync(id);
@@ -167,6 +175,7 @@ public class ServiciosController : Controller
                     Text = e.Nombre
                 })
                 .ToListAsync(),
+
             ClinicasExistentes = await _context.Clinicas
                 .OrderBy(c => c.Nombre)
                 .Select(c => c.Nombre)

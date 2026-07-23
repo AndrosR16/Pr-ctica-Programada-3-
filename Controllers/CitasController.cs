@@ -1,12 +1,14 @@
 using ClaseEF.Data;
 using ClaseEF.Models;
 using ClaseEF.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaseEF.Controllers;
 
+[Authorize]
 public class CitasController : Controller
 {
     private readonly ClaseEfContext _context;
@@ -18,7 +20,8 @@ public class CitasController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var servicios = await _context.Servicios.ToDictionaryAsync(s => s.Id, s => s.Nombre);
+        var servicios = await _context.Servicios
+            .ToDictionaryAsync(s => s.Id, s => s.Nombre);
 
         var model = await _context.CITAs
             .OrderByDescending(c => c.FechaDeLaCita)
@@ -46,6 +49,7 @@ public class CitasController : Controller
         }
 
         var cita = await _context.CITAs.FirstOrDefaultAsync(m => m.Id == id);
+
         if (cita is null)
         {
             return NotFound();
@@ -54,6 +58,7 @@ public class CitasController : Controller
         return View(await BuildDetailsViewModelAsync(cita));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create()
     {
         return View(await BuildViewModelAsync(new CITA
@@ -66,11 +71,14 @@ public class CitasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Create(CitaFormViewModel viewModel)
     {
         if (!await _context.Servicios.AnyAsync())
         {
-            ModelState.AddModelError("Cita.IdServicio", "Primero crea al menos un servicio.");
+            ModelState.AddModelError(
+                "Cita.IdServicio",
+                "Primero crea al menos un servicio.");
         }
 
         if (!ModelState.IsValid)
@@ -79,12 +87,16 @@ public class CitasController : Controller
         }
 
         viewModel.Cita.FechaDeRegistro = DateTime.Now;
+
         _context.Add(viewModel.Cita);
         await _context.SaveChangesAsync();
+
         TempData["SuccessMessage"] = "Cita creada con Entity Framework.";
+
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id is null)
@@ -93,6 +105,7 @@ public class CitasController : Controller
         }
 
         var cita = await _context.CITAs.FindAsync(id);
+
         if (cita is null)
         {
             return NotFound();
@@ -103,6 +116,7 @@ public class CitasController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Edit(int id, CitaFormViewModel viewModel)
     {
         if (id != viewModel.Cita.Id)
@@ -116,6 +130,7 @@ public class CitasController : Controller
         }
 
         var citaDb = await _context.CITAs.FindAsync(id);
+
         if (citaDb is null)
         {
             return NotFound();
@@ -132,10 +147,13 @@ public class CitasController : Controller
         citaDb.IdServicio = viewModel.Cita.IdServicio;
 
         await _context.SaveChangesAsync();
+
         TempData["SuccessMessage"] = "Cita actualizada con Entity Framework.";
+
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id is null)
@@ -144,6 +162,7 @@ public class CitasController : Controller
         }
 
         var cita = await _context.CITAs.FirstOrDefaultAsync(m => m.Id == id);
+
         if (cita is null)
         {
             return NotFound();
@@ -154,13 +173,16 @@ public class CitasController : Controller
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var cita = await _context.CITAs.FindAsync(id);
+
         if (cita is not null)
         {
             _context.CITAs.Remove(cita);
             await _context.SaveChangesAsync();
+
             TempData["SuccessMessage"] = "Cita eliminada con Entity Framework.";
         }
 

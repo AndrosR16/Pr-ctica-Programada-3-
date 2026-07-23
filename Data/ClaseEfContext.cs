@@ -1,9 +1,10 @@
 using ClaseEF.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClaseEF.Data;
 
-public partial class ClaseEfContext : DbContext
+public partial class ClaseEfContext : IdentityDbContext
 {
     public ClaseEfContext(DbContextOptions<ClaseEfContext> options)
         : base(options)
@@ -22,6 +23,7 @@ public partial class ClaseEfContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<CITA>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK_dbo.CITAS");
