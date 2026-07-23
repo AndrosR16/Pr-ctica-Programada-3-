@@ -1,0 +1,13 @@
+# Carpetas de Visual Studio
+.vs/
+
+# Archivos compilados
+bin/
+obj/
+
+# Archivos de usuario
+*.user
+*.suo
+
+# Archivos de logs
+*.log

@@ -1,0 +1,29 @@
+@model ClaseEF.Models.Paciente
+
+@{
+    ViewData["Title"] = "Detalle Paciente";
+}
+
+<h2>Detalle Paciente</h2>
+
+<div class="card">
+    <div class="card-body">
+
+        <p><strong>Nombre:</strong> @Model.Nombre</p>
+
+        <p><strong>Apellido:</strong> @Model.Apellido</p>
+
+        <p><strong>Cédula:</strong> @Model.Cedula</p>
+
+        <p><strong>Teléfono:</strong> @Model.Telefono</p>
+
+        <p><strong>Correo:</strong> @Model.Correo</p>
+
+        <p><strong>Fecha Nacimiento:</strong> @Model.FechaNacimiento</p>
+
+    </div>
+</div>
+
+<br />
+
+<a asp-action="Index" class="btn btn-secondary">Volver</a>
